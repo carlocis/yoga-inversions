@@ -1,0 +1,44 @@
+# Color of each studio/teacher, as a hue on the color wheel (0-359):
+# 0 red, 30 orange, 60 yellow, 120 green, 180 teal, 220 blue, 280 purple, 330 pink.
+# Colors are kept different within each group. New names are added
+# automatically; edit freely.
+studios:
+  Baba Yoga Club Chabrol: 142
+  Baba Yoga Club Grand Cerf: 187
+  Bandha Yoga: 322
+  Chez Simone: 75
+  Jivamukti Yoga Paris: 255
+  Kind Yoga: 30
+  La Canopée: 97
+  Lulu'z Studio: 165
+  Mama Yoga Batignolles: 120
+  Mama Yoga La Garenne: 345
+  Mama Yoga Sentier: 210
+  Rasa Yoga: 300
+  Sputnik Yoga Space: 232
+  Gerard Arnaud Yoga: 277
+  Yoga Village Batignolles: 52
+  Yoga Village Capucines: 7
+teachers:
+  Axel: 142
+  Cécé Schwag: 210
+  Faustine CHOPIN: 187
+  Hermine Prunier: 30
+  Isabel: 86
+  Isabel Huenul: 120
+  Isidore Pouti: 165
+  Julia: 108
+  Jérôme Lahore: 255
+  Leslie Belot: 322
+  Margaux Eschalier: 345
+  Marine Desessard: 300
+  Maud Mouillerac: 232
+  Megane Lemonnier: 7
+  Megumi Leenhardt: 52
+  Natasha Nel: 75
+  Petra Dragan: 18
+  Prosper Matussière: 277
+  Shane Phillips: 97
+  Thomas Rebus: 41
+  Tiénot Dagron: 63
+  Tony: 131

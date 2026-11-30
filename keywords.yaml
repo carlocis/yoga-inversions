@@ -1,0 +1,26 @@
+# Words that mark a class as an inversion class.
+# Matching ignores capitals and accents, and only matches whole words
+# ("ATR" matches "ATR débutants" but not "théâtre").
+
+# Checked against the class NAME.
+class_name:
+  - inversion
+  - inversions
+  - handstand
+  - pincha
+  - forearm stand
+  - headstand
+  - arm balance
+  - poirier
+  - ATR
+  - sur les mains
+  - équilibres sur les mains
+
+# Checked against the class DESCRIPTION. Keep these specific:
+# don't add "équilibre" alone, it usually just means "balance".
+description:
+  - handstand
+  - pincha
+  - poirier
+  - forearm stand
+  - équilibres sur les mains

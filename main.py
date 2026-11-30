@@ -1,0 +1,113 @@
+"""List this week's inversion classes at your favourite studios.
+
+Run:  python main.py
+Prints a summary and writes output/index.html.
+"""
+
+import logging
+from datetime import date, datetime, timedelta
+from itertools import groupby
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+import colors
+from filters import load_matcher
+from scraper import bsport, mindbody
+
+# platform name in studios.yaml -> the module that knows how to fetch it
+SCRAPERS = {"bsport": bsport, "mindbody": mindbody}
+
+ROOT = Path(__file__).parent
+OUTPUT = ROOT / "output" / "index.html"
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+log = logging.getLogger("main")
+
+
+def day_label(d: date) -> str:
+    return d.strftime("%A %d %B")  # e.g. "Monday 30 November"
+
+
+def main() -> None:
+    studios = yaml.safe_load((ROOT / "studios.yaml").read_text(encoding="utf-8"))["studios"]
+    # Today + the next 6 days. (Not Monday-Sunday: Mindbody widgets don't show past days.)
+    start = date.today()
+    end = start + timedelta(days=6)
+
+    # 1. Fetch every studio; one failure must not stop the others.
+    all_classes, problems = [], []
+    for studio in studios:
+        name = studio["name"]
+        scraper = SCRAPERS.get(studio.get("platform"))
+        if scraper is None:
+            log.warning("%s: platform %r not supported, skipping", name, studio.get("platform"))
+            problems.append({"studio": name, "reason": "unsupported platform"})
+            continue
+        try:
+            classes = scraper.fetch_classes(studio, start, end)
+        except Exception as e:  # network error, bad JSON, missing field...
+            log.warning("%s: failed to fetch classes (%s)", name, e)
+            problems.append({"studio": name, "reason": f"error: {e}"})
+            continue
+        if not classes:
+            log.warning("%s: returned 0 classes", name)
+            problems.append({"studio": name, "reason": "returned 0 classes"})
+            continue
+        log.info("%s: %d classes fetched", name, len(classes))
+        all_classes.extend(classes)
+
+    # 2. Keep inversion classes, sorted by start time.
+    is_inversion = load_matcher()
+    matches = sorted((c for c in all_classes if is_inversion(c)), key=lambda c: c["start"])
+
+    # 3. Group by day: [("Monday 30 November", [class, ...]), ...]
+    days = [
+        (day_label(d), list(group))
+        for d, group in groupby(matches, key=lambda c: c["start"].date())
+    ]
+
+    # 4. Print the summary.
+    print(f"\nInversion classes {start:%d %b} – {end:%d %b}: {len(matches)} found\n")
+    for label, classes in days:
+        print(label)
+        for c in classes:
+            full = "  [FULL]" if c["is_full"] else ""
+            teacher = f" ({c['teacher']})" if c["teacher"] else ""
+            print(f"  {c['start']:%H:%M}  {c['class_name']} — {c['studio']}{teacher}{full}")
+        print()
+    if not matches:
+        print("No inversion classes found this week.\n")
+    for p in problems:
+        print(f"⚠️  Check {p['studio']}: {p['reason']}")
+
+    # 5. Write the HTML page.
+    env = Environment(
+        loader=FileSystemLoader(ROOT / "templates"),
+        autoescape=select_autoescape(["html", "j2"]),
+    )
+    # Studios and teachers each get colors that differ within their own group.
+    hues = colors.assign({
+        "studios": [s["name"] for s in studios],
+        "teachers": sorted({c["teacher"] for c in matches if c["teacher"]}),
+    })
+    # In the template: {{ name | studio_hue }} and {{ name | teacher_hue }}
+    env.filters["studio_hue"] = lambda name: hues["studios"].get(name, 0)
+    env.filters["teacher_hue"] = lambda name: hues["teachers"].get(name, 0)
+    html = env.get_template("index.html.j2").render(
+        title=f"Inversion classes — week of {start:%d %B %Y}",
+        start_label=f"{start:%a %d %b}",
+        end_label=f"{end:%a %d %b}",
+        total=len(matches),
+        generated=datetime.now().strftime("%d %b %Y %H:%M"),
+        days=days,
+        problems=problems,
+    )
+    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.write_text(html, encoding="utf-8")
+    print(f"\nWrote {OUTPUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

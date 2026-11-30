@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --fg:#222; --muted:#666; --bg:#faf8f5; --card:#fff; --accent:#7a4fd6; --line:#e6e1da; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#eee; --muted:#aaa; --bg:#17161a; --card:#222126; --accent:#b89cff; --line:#34323a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:.9rem; }
+  h2 { font-size:1rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:28px 0 8px; }
+  .card { display:flex; gap:14px; align-items:center; background:var(--card); border:1px solid var(--line);
+          border-radius:12px; padding:12px 14px; margin-bottom:8px; }
+  .when { min-width:3.6em; text-align:center; font-variant-numeric:tabular-nums; }
+  .time { font-weight:700; font-size:1.05rem; }
+  .dur { font-size:.95rem; font-weight:600; color:var(--accent); }
+  /* Colored tags: each one sets --h (a hue from the name) inline. */
+  .studio, .teacher { --tag-bg:hsl(var(--h) 75% 92%); --tag-fg:hsl(var(--h) 60% 28%); --tag-line:hsl(var(--h) 50% 75%); }
+  @media (prefers-color-scheme: dark) {
+    .studio, .teacher { --tag-bg:hsl(var(--h) 35% 22%); --tag-fg:hsl(var(--h) 70% 82%); --tag-line:hsl(var(--h) 35% 38%); }
+  }
+  .studio { display:inline-block; margin-top:3px; font-size:.8rem; font-weight:600; padding:1px 8px;
+            border-radius:999px; background:var(--tag-bg); color:var(--tag-fg); }
+  .teacher { flex-shrink:0; max-width:34%; font-size:.85rem; font-weight:600; text-align:center;
+             background:var(--tag-bg); color:var(--tag-fg); border:1px solid var(--tag-line);
+             border-radius:8px; padding:6px 10px; }
+  .info { flex:1; min-width:0; }
+  .name { font-weight:600; }
+  .meta { color:var(--muted); font-size:.875rem; }
+  .badge { display:inline-block; font-size:.7rem; font-weight:700; text-transform:uppercase; padding:1px 7px;
+           border-radius:999px; background:#d64f4f; color:#fff; margin-left:6px; vertical-align:2px; }
+  .book { flex-shrink:0; text-decoration:none; font-weight:600; font-size:.875rem; color:var(--accent);
+          border:1px solid var(--accent); border-radius:8px; padding:6px 12px; }
+  .empty, .warn { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .warn { margin-top:32px; border-color:#e0b040; }
+  .warn h2 { margin-top:0; color:inherit; text-transform:none; letter-spacing:0; }
+  .warn ul { margin:0; padding-left:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{ title }}</h1>
+  <p class="sub">{{ start_label }} – {{ end_label }} · {{ total }} class{{ "es" if total != 1 }} · generated {{ generated }}</p>
+
+  {% for day, classes in days %}
+  <h2>{{ day }}</h2>
+  {% for c in classes %}
+  <div class="card">
+    <div class="when">
+      <div class="time">{{ c.start.strftime("%H:%M") }}</div>
+      {% if c.duration_min %}<div class="dur">{{ c.duration_min }} min</div>{% endif %}
+    </div>
+    <div class="info">
+      <div class="name">{{ c.class_name }}{% if c.is_full %}<span class="badge">Full</span>{% endif %}</div>
+      <span class="studio" style="--h:{{ c.studio | studio_hue }}">{{ c.studio }}</span>
+    </div>
+    {% if c.teacher %}<div class="teacher" style="--h:{{ c.teacher | teacher_hue }}">{{ c.teacher }}</div>{% endif %}
+    {% if c.booking_url %}<a class="book" href="{{ c.booking_url }}" target="_blank" rel="noopener">Book</a>{% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="empty">No inversion classes found this week.</p>
+  {% endfor %}
+
+  {% if problems %}
+  <section class="warn">
+    <h2>⚠️ Check these studios</h2>
+    <ul>
+      {% for p in problems %}<li><strong>{{ p.studio }}</strong>: {{ p.reason }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>

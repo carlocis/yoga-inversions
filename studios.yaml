@@ -1,8 +1,100 @@
 # Your favourite yoga studios.
-# For each studio, give a name and the link to its planning/booking page.
-# Replace the examples below with real studios, then save the file.
+
 studios:
-  - name: "Studio A"
-    url: "https://..."
-  - name: "Studio B"
-    url: "https://..."
+  - name: "Mama Yoga Sentier"
+    platform: bsport
+    company_id: 3217
+    establishment_id: 11256          # 10 Rue des Jeûneurs, 75002 (Sentier, M3)
+    booking_url: "https://mamayoga.fr/planning-sentier/"
+
+  - name: "Kind Yoga"
+    platform: bsport
+    company_id: 987
+    establishment_id: 3494          # 41 Rue Beauregard, 75002 (Bonne Nouvelle)
+    booking_url: "https://kind.yoga/en/pages/planning-kind-yoga"
+
+
+  - name: "Mama Yoga Batignolles"
+    platform: bsport
+    company_id: 1700                 # separate bsport company from Mama Yoga Sentier
+    establishment_id: 6276           # 60 Rue Boursault, 75017
+    booking_url: "https://mamayoga.fr/planning-batignolles/"
+
+  - name: "Rasa Yoga"
+    platform: bsport
+    company_id: 1473
+    establishment_id: [5531, 5696]   # RASA studio + Studio Jardin, 21 Rue Saint-Jacques, 75005 (not the online ones)
+    booking_url: "https://backoffice.bsport.io/m/Rasa%20Yoga/1473/calendar?tabSelected=0"
+
+  - name: "Chez Simone"
+    platform: bsport
+    company_id: 1596
+    establishment_id: [6007, 6008, 6009]  # L'Atelier, Le Loft, Le Studio, 226 Rue Saint-Denis, 75002
+    booking_url: "https://chezsimone.fr/en/reservation/"
+
+  - name: "Lulu'z Studio"
+    platform: bsport
+    company_id: 5775
+    establishment_id: 19160          # 11 Rue Clapeyron, 75008
+    booking_url: "https://www.luluzstudio.com/reserver/"
+
+  - name: "Jivamukti Yoga Paris"
+    platform: bsport
+    company_id: 1419
+    establishment_id: [5392, 5393, 5438, 5562]  # Hanuman, Lakshmi, Sita Ram rooms + workshops/events, 92 Quai de Jemmapes, 75010 (not online)
+    booking_url: "https://www.jivamuktiyoga.fr/schedule/"
+
+  - name: "Mama Yoga La Garenne"
+    platform: bsport
+    company_id: 825                  # yet another separate Mama Yoga company
+    establishment_id: 2686           # 50 Rue de l'Aigle, 92250 La Garenne-Colombes
+    booking_url: "https://mamayoga.fr/planning-la-garenne/"
+
+  # Yoga Village: one bsport company, two studios -> two entries.
+  - name: "Yoga Village Capucines"
+    platform: bsport
+    company_id: 1254
+    establishment_id: 4621           # 39 Bd des Capucines, 75002
+    booking_url: "https://yogavillage.fr/horaires-cours-de-yoga-village-paris/"
+
+  - name: "Yoga Village Batignolles"
+    platform: bsport
+    company_id: 1254
+    establishment_id: 4771           # 155 bis Rue Cardinet, 75017
+    booking_url: "https://yogavillage.fr/horaires-cours-de-yoga-village-paris/"
+
+  - name: "La Canopée"
+    platform: bsport
+    company_id: 960
+    establishment_id: [12020, 13305] # Atelier Yoga + Mezzanine, 99 Rue du Faubourg du Temple, 75010
+    booking_url: "https://backoffice.bsport.io/m/La%20Canop%C3%A9e/960/calendar"
+
+  # Baba Yoga Club: one bsport company, two studios -> two entries.
+  - name: "Baba Yoga Club Chabrol"
+    platform: bsport
+    company_id: 2257
+    establishment_id: 8121           # 53 Rue de Chabrol, 75010
+    booking_url: "https://www.babayogaclub.com/planning-general"
+
+  - name: "Baba Yoga Club Grand Cerf"
+    platform: bsport
+    company_id: 2257
+    establishment_id: 14098          # Shala, 10 Rue Dussoubs, 75002
+    booking_url: "https://www.babayogaclub.com/planning-general"
+
+  # --- Mindbody studios (widget_id: see README "How to add a studio") ---
+  - name: "Sputnik Yoga Space"
+    platform: mindbody
+    widget_id: "0d156478e38"
+    booking_url: "https://sputnikyogaspace.com/planning"
+
+  - name: "Gerard Arnaud Yoga"
+    platform: mindbody
+    widget_id: "5f3349e82b"          # covers Studio Rauch + Studio Amelot (room is in the class name)
+    booking_url: "https://www.yoga-paris.com/planning"
+
+  - name: "Bandha Yoga"
+    platform: mindbody
+    widget_kind: healcode            # older Mindbody widget
+    widget_id: "2d1959470c0d"        # yoga schedule (2d443520c0d is Reformer/Pilates only)
+    booking_url: "https://www.bandhayoga.paris/r%C3%A9servations"
