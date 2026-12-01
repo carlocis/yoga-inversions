@@ -11,6 +11,7 @@ source .venv/bin/activate        # each new terminal
 pip install -r requirements.txt  # once (or when requirements change)
 
 python main.py                   # prints the week + writes output/index.html
+python main.py --next-week       # same, for Monday–Sunday of the coming week
 open output/index.html           # view the page (macOS)
 
 pytest                           # run the tests
@@ -21,6 +22,17 @@ Keywords live in `config/keywords.yaml`; edit them without touching code.
 
 **All the rules** (what appears on the page and why) are explained in plain language in
 [RULES.md](RULES.md). Update it whenever a rule changes.
+
+## Online page
+
+**https://carlocis.github.io/yoga-inversions/**: rebuilt automatically every **Sunday at
+23:00** (Paris time, winter; midnight in summer) for Monday–Sunday of the coming week, by
+GitHub Actions (`.github/workflows/update-page.yml`). The page is public.
+
+- Rebuild it now: GitHub → **Actions** → **Update page** → **Run workflow**.
+- If a run fails (e.g. a test broke), GitHub emails you and the previous page stays online.
+- When new teachers appear, the run saves their colors in `config/colors.yaml` and
+  commits it, so run `git pull` before changing files on your Mac.
 
 ## Project layout
 

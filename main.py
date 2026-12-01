@@ -1,11 +1,15 @@
 """List this week's inversion classes at your favourite studios.
 
-Run:  python main.py
+Run:  python main.py                  today + the next 6 days
+      python main.py --next-week      Monday-Sunday of the coming week
+                                      (used by the Sunday-evening online run)
 Prints a summary and writes output/index.html.
 """
 
+import argparse
 import logging
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from itertools import groupby
 from pathlib import Path
 
@@ -21,6 +25,8 @@ SCRAPERS = {"bsport": bsport, "mindbody": mindbody}
 ROOT = Path(__file__).parent
 OUTPUT = ROOT / "output" / "index.html"
 
+PARIS = ZoneInfo("Europe/Paris")  # always Paris time, even on GitHub's (UTC) computers
+
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("main")
 
@@ -29,11 +35,27 @@ def day_label(d: date) -> str:
     return d.strftime("%A %d %B")  # e.g. "Monday 30 November"
 
 
+def date_range(next_week: bool) -> tuple[date, date]:
+    """The 7 days to show (see RULES.md, "Which dates")."""
+    today = datetime.now(PARIS).date()
+    if next_week:
+        # Monday to Sunday of the coming week: run on Sunday evening -> tomorrow to next
+        # Sunday. Run on a Monday (late run, or summer time) -> that same week.
+        start = today + timedelta(days=(7 - today.weekday()) % 7)
+    else:
+        # Today + the next 6 days. (Not Monday-Sunday: Mindbody widgets don't show past days.)
+        start = today
+    return start, start + timedelta(days=6)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="List the week's inversion classes.")
+    parser.add_argument("--next-week", action="store_true",
+                        help="show Monday-Sunday of the coming week instead of today + 6 days")
+    args = parser.parse_args()
+
     studios = yaml.safe_load((ROOT / "config" / "studios.yaml").read_text(encoding="utf-8"))["studios"]
-    # Today + the next 6 days. (Not Monday-Sunday: Mindbody widgets don't show past days.)
-    start = date.today()
-    end = start + timedelta(days=6)
+    start, end = date_range(args.next_week)
 
     # 1. Fetch every studio; one failure must not stop the others.
     all_classes, problems = [], []
@@ -108,7 +130,7 @@ def main() -> None:
         start_label=f"{start:%a %d %b}",
         end_label=f"{end:%a %d %b}",
         total=len(matches),
-        generated=datetime.now().strftime("%d %b %Y %H:%M"),
+        generated=datetime.now(PARIS).strftime("%d %b %Y %H:%M"),
         days=days,
         problems=problems,
     )
