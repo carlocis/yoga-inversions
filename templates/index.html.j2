@@ -36,8 +36,6 @@
   .subst { display:block; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.75; margin-bottom:1px; }
   .badge { display:inline-block; font-size:.7rem; font-weight:700; text-transform:uppercase; padding:1px 7px;
            border-radius:999px; background:#d64f4f; color:#fff; margin-left:6px; vertical-align:2px; }
-  .book { flex-shrink:0; text-decoration:none; font-weight:600; font-size:.875rem; color:var(--accent);
-          border:1px solid var(--accent); border-radius:8px; padding:6px 12px; }
   .empty, .warn { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
   .warn { margin-top:32px; border-color:#e0b040; }
   .warn h2 { margin-top:0; color:inherit; text-transform:none; letter-spacing:0; }
@@ -62,7 +60,6 @@
       <span class="studio" style="--h:{{ c.studio | studio_hue }}">{{ c.studio }}</span>
     </div>
     {% if c.teacher %}<div class="teacher" style="--h:{{ c.teacher | teacher_hue }}">{% if c.is_substitute %}<span class="subst">Substitute</span>{% endif %}{{ c.teacher }}</div>{% endif %}
-    {% if c.booking_url %}<a class="book" href="{{ c.booking_url }}" target="_blank" rel="noopener">Book</a>{% endif %}
   </div>
   {% endfor %}
   {% else %}
