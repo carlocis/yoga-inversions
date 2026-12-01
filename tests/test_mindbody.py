@@ -3,7 +3,7 @@
 import json
 from datetime import date
 
-from scraper import mindbody
+from app import mindbody
 
 # A text row ("T" + byte length in hex) is followed directly by the next row,
 # with no newline: that's the case that broke the first version of the parser.

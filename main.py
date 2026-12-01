@@ -12,9 +12,8 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-import colors
-from filters import load_matcher
-from scraper import bsport, mindbody
+from app import bsport, colors, mindbody
+from app.filters import load_matcher
 
 # platform name in studios.yaml -> the module that knows how to fetch it
 SCRAPERS = {"bsport": bsport, "mindbody": mindbody}
@@ -31,7 +30,7 @@ def day_label(d: date) -> str:
 
 
 def main() -> None:
-    studios = yaml.safe_load((ROOT / "studios.yaml").read_text(encoding="utf-8"))["studios"]
+    studios = yaml.safe_load((ROOT / "config" / "studios.yaml").read_text(encoding="utf-8"))["studios"]
     # Today + the next 6 days. (Not Monday-Sunday: Mindbody widgets don't show past days.)
     start = date.today()
     end = start + timedelta(days=6)
@@ -61,7 +60,7 @@ def main() -> None:
     # 2. Keep inversion (and backbend) classes, sorted by start time.
     match = load_matcher()
     for c in all_classes:
-        c["category"] = match(c)  # "inversion", "backbends" or None
+        c["category"] = match(c)  # "inversion", "backbends", "flexibility" or None
     matches = sorted((c for c in all_classes if c["category"]), key=lambda c: c["start"])
 
     # 3. Group by day: [("Monday 30 November", [class, ...]), ...]
@@ -76,8 +75,6 @@ def main() -> None:
         print(label)
         for c in classes:
             full = "  [FULL]" if c["is_full"] else ""
-            if c["category"] == "backbends":
-                full += "  [backbends]"
             for app in c.get("not_on") or []:
                 full += f"  [not on {app}]"
             if c.get("spots_left") is not None:
@@ -95,7 +92,7 @@ def main() -> None:
 
     # 5. Write the HTML page.
     env = Environment(
-        loader=FileSystemLoader(ROOT / "templates"),
+        loader=FileSystemLoader(ROOT / "app"),
         autoescape=select_autoescape(["html", "j2"]),
     )
     # Studios and teachers each get colors that differ within their own group.
@@ -106,7 +103,7 @@ def main() -> None:
     # In the template: {{ name | studio_hue }} and {{ name | teacher_hue }}
     env.filters["studio_hue"] = lambda name: hues["studios"].get(name, 0)
     env.filters["teacher_hue"] = lambda name: hues["teachers"].get(name, 0)
-    html = env.get_template("index.html.j2").render(
+    html = env.get_template("page.html.j2").render(
         title=f"Inversion classes — week of {start:%d %B %Y}",
         start_label=f"{start:%a %d %b}",
         end_label=f"{end:%a %d %b}",

@@ -1,4 +1,4 @@
-import colors
+from app import colors
 
 
 def test_teachers_get_well_separated_hues(tmp_path):

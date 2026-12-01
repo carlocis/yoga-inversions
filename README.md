@@ -17,7 +17,29 @@ pytest                           # run the tests
 ```
 
 The page shows today and the next 6 days (7 days in total), including classes that already happened today.
-Keywords live in `keywords.yaml`; edit them without touching code.
+Keywords live in `config/keywords.yaml`; edit them without touching code.
+
+**All the rules** (what appears on the page and why) are explained in plain language in
+[RULES.md](RULES.md). Update it whenever a rule changes.
+
+## Project layout
+
+```
+main.py            run this: fetch → filter → print summary → write output/index.html
+config/            the files you edit
+  studios.yaml       your studios (platform, ids, booking link)
+  keywords.yaml      words that select classes
+  colors.yaml        color of each studio/teacher (filled in automatically)
+app/               the code
+  bsport.py          reads bsport studios
+  mindbody.py        reads Mindbody widgets
+  filters.py         keyword matching
+  colors.py          picks colors
+  page.html.j2       the page template (layout and styles)
+tests/             automated tests (run `pytest`)
+output/index.html  the generated page (not saved in git)
+RULES.md           every business rule, in plain language
+```
 
 ## How to add a studio
 
@@ -31,7 +53,7 @@ Studios using **bsport** or **Mindbody** are supported.
    `https://api.production.bsport.io/book/v1/offer/?company=<company_id>&min_date=2026-12-01&max_date=2026-12-07`
    Look at the `"establishment"` numbers on classes you know are at your location.
    If you leave `establishment_id` out, all of the company's locations are kept.
-4. Add it to `studios.yaml`:
+4. Add it to `config/studios.yaml`:
 
 ```yaml
   - name: "My New Studio"
@@ -56,7 +78,7 @@ Many studios embed a public Mindbody schedule widget on their planning page.
      with `data-type="schedules"` that lists the yoga classes.
    - On Wix sites the widget is inside an embedded frame, so the search may need to run
      inside that frame (pick it in the dropdown at the top of the Console tab).
-2. Add it to `studios.yaml`:
+2. Add it to `config/studios.yaml`:
 
 ```yaml
   - name: "My Mindbody Studio"

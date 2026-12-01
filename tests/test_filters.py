@@ -1,6 +1,6 @@
 import pytest
 
-from filters import load_matcher, normalize
+from app.filters import load_matcher, normalize
 
 is_inversion = load_matcher()
 
@@ -94,3 +94,71 @@ def test_inversion_wins_over_backbends():
 
 def test_plain_inversion_category():
     assert is_inversion(cls("Handstand")) == "inversion"
+
+
+# --- Upcoming workshops that must be picked up ------------------------------
+@pytest.mark.parametrize(
+    "name, category",
+    [
+        # Mama Yoga Sentier, January/February 2027
+        ("ARM BALANCE & TRANSITION", "inversion"),
+        ("HANDSTAND x SOUPLESSE", "inversion"),
+        ("ATELIER DÉBUTER LES INVERSIONS ENG/FR", "inversion"),
+        ("WEEKEND INTENSIF SOUPLESSE", "flexibility"),
+        # Kind Yoga, 20 December ("pincha" alone doesn't match the long word)
+        ("Workshop : Pinchamayurasana, l'équilibre sur les avant bras & mobilité d’épaules", "inversion"),
+        ("Atelier équilibre sur les avant-bras", "inversion"),  # hyphen
+        # Baba Yoga Club
+        ("Intensif 5h Backbends LEVEL UP avec Anaïs", "backbends"),
+        ("Intensif flexibilité – Hanches & Backbends", "backbends"),
+    ],
+)
+def test_upcoming_workshops(name, category):
+    assert is_inversion(cls(name)) == category
+
+
+@pytest.mark.parametrize(
+    "name, category",
+    [
+        ("Atelier Hanumanasana", "flexibility"),
+        ("Atelier Hanumansana", "flexibility"),  # common spelling
+        ("Grand écart facile", "flexibility"),
+        ("GRAND ECART", "flexibility"),
+        ("Flexibility: Splits", "flexibility"),
+        ("Padmasana & hanches", "flexibility"),
+        ("Atelier Lotus", "flexibility"),
+        ("Urdhva Dhanurasana pas à pas", "backbends"),
+        ("Dhanurasana", "backbends"),
+        ("Atelier du Pont", "backbends"),
+        ("La posture de l'Arc", "backbends"),
+        ("Week-end souplesse", "flexibility"),  # hyphenated workshop word
+    ],
+)
+def test_postures(name, category):
+    assert is_inversion(cls(name)) == category
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        # regular classes that only mention flexibility: no workshop word
+        "Vinyasa Souplesse",
+        "SOUPLESSE FLOW",
+        "Souplesse des jambes - 50'",
+        "Flexibility Flow",
+        "Flexibility: Full Body",
+        "Souplesse et lâcher-prise en duo",
+        # teacher training, not a workshop
+        "Formation Souplesse Yoga & Mobilité 10h certifiée YACEP",
+        # look-alike words
+        "Arcane flow",
+        "Ponté yoga",
+    ],
+)
+def test_regular_flexibility_classes_excluded(name):
+    assert is_inversion(cls(name)) is None
+
+
+def test_postures_in_description_are_ignored():
+    c = cls("Vinyasa II", "On travaille Padmasana, Dhanurasana et le grand écart.")
+    assert is_inversion(c) is None

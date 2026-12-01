@@ -1,0 +1,78 @@
+# Words that select classes for the page.
+# Matching ignores capitals and accents, and only matches whole words
+# ("ATR" matches "ATR débutants" but not "théâtre"; "pincha" does NOT match
+# "pinchamayurasana", so long Sanskrit names are listed in full).
+# If a class matches several groups, the first one wins:
+# inversion > backbends > flexibility.
+
+# --- Inversions -------------------------------------------------------------
+# Checked against the class NAME.
+class_name:
+  - inversion
+  - inversions
+  - handstand
+  - pincha
+  - pinchamayurasana
+  - forearm stand
+  - headstand
+  - arm balance
+  - poirier
+  - ATR
+  - sur les mains
+  - équilibres sur les mains
+  - équilibre sur les avant bras
+
+# Checked against the class DESCRIPTION. Keep these specific:
+# don't add "équilibre" alone, it usually just means "balance".
+description:
+  - handstand
+  - pincha
+  - pinchamayurasana
+  - poirier
+  - forearm stand
+  - équilibres sur les mains
+
+# --- Backbends (label "Backbends") -----------------------------------------
+# Class NAME only, never the description (plenty of Vinyasa classes just
+# mention backbends in passing).
+backbends_class_name:
+  - backbend
+  - backbends
+  - back bend
+  - back bends
+  - extensions arrière
+  - urdhva dhanurasana
+  - dhanurasana
+  - pont        # bridge / wheel
+  - arc         # bow
+
+# --- Flexibility useful for inversions (label "Flexibility") ----------------
+# Class NAME only. Postures: always count.
+flexibility_class_name:
+  - hanumanasana
+  - hanumansana
+  - grand écart
+  - splits
+  - padmasana
+  - lotus
+
+# Generic flexibility words: count ONLY if the name also has a workshop word
+# below, because regular classes use them too ("Vinyasa Souplesse",
+# "SOUPLESSE FLOW"...). "WEEKEND INTENSIF SOUPLESSE" counts; "Vinyasa Souplesse" doesn't.
+flexibility_workshop_class_name:
+  - souplesse
+  - flexibility
+  - flexibilité
+
+workshop_words:
+  - atelier
+  - workshop
+  - intensif
+  - intensive
+  - weekend
+  - week end
+  - stage
+  - masterclass
+  - immersion
+  - retraite
+  - retreat

@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from scraper import bsport
+from app import bsport
 
 
 def offer(**changes):

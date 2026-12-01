@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-COLORS_FILE = Path(__file__).parent / "colors.yaml"
+COLORS_FILE = Path(__file__).parent.parent / "config" / "colors.yaml"
 GROUPS = ("studios", "teachers")
 HEADER = (
     "# Color of each studio/teacher, as a hue on the color wheel (0-359):\n"

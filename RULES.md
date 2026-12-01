@@ -1,0 +1,147 @@
+# Business rules
+
+Every rule that decides **what appears on the page and how**, in plain language.
+Each section says *why* the rule exists and *where* it lives, so you can change it.
+Keep this file up to date whenever a rule changes.
+
+---
+
+## 1. Which dates
+
+- The page shows **today + the next 6 days** (7 days), including classes that
+  already happened earlier today.
+- *Why not Monday–Sunday?* Mindbody widgets only show classes from today on, so past
+  days of the week would be incomplete for those studios.
+- *Where:* `main.py` (`start` / `end`).
+
+## 2. Which studios and locations
+
+- Studios are listed in `config/studios.yaml`, each with a `platform`: `bsport` or `mindbody`.
+- **bsport:** one company can have several locations (rooms, online classes, outdoor,
+  events). Only classes at the `establishment_id`(s) listed for the studio are kept.
+  It can be one number or a list (e.g. several rooms at the same address).
+  No `establishment_id` = keep all locations.
+- If a class was **moved** to another room/location (`establishment_override`), its new
+  location is the one that counts.
+- **Mindbody:** one widget per studio (`widget_id`). Optional `location:` keeps only
+  classes at that location, for widgets that mix several studios.
+  `widget_kind: healcode` = the older kind of widget.
+- Studios split into two entries on purpose (different addresses, same company):
+  Yoga Village (Capucines / Batignolles), Baba Yoga Club (Chabrol / Grand Cerf).
+- Deliberately left out: online classes; Baba's café, massage, event venues and Reformer
+  room; Yoga Village's outdoor Montmartre garden; La Canopée Trudaine (no classes);
+  Bandha's Reformer schedule and workshops widget (the workshops also appear in the
+  regular schedule).
+- *Where:* `config/studios.yaml`, `app/bsport.py`, `app/mindbody.py`.
+
+## 3. Which classes are dropped before matching
+
+| Rule | Why | Platform |
+|---|---|---|
+| `available: false` → dropped | The studio withdrew or hid the class; it doesn't appear on the official schedule (confirmed on Chez Simone, Baba, Yoga Village). A **full** class is still `available: true`. | bsport |
+| `cancelled: true` → dropped | Cancelled class. | Mindbody (new widget) |
+| Outside the 7-day window → dropped | | all |
+
+Known limitation: the older Mindbody widget (Bandha) can't show which classes are
+cancelled — every class carries a hidden "Annulé" label — so a cancelled Bandha class
+would still appear.
+
+## 4. Which classes appear (keyword matching)
+
+All words are in `config/keywords.yaml`. Matching:
+- ignores **capitals and accents** ("EQUILIBRES" = "équilibres");
+- matches **whole words only** ("ATR" matches "ATR débutants", not "théâtre";
+  "pincha" does **not** match "pinchamayurasana", so long names are listed in full);
+- treats **spaces and hyphens the same** in phrases ("week end" = "week-end",
+  "avant bras" = "avant-bras").
+
+A class appears if it matches **any** of these groups. If it matches several, the
+first one wins (only used internally; there are no labels on the page):
+
+### 4.1 Inversions
+- **Class name** contains one of `class_name`: inversion(s), handstand, pincha,
+  pinchamayurasana, forearm stand, headstand, arm balance, poirier, ATR,
+  sur les mains, équilibres sur les mains, équilibre sur les avant bras.
+- **or the description** contains one of `description`: handstand, pincha,
+  pinchamayurasana, poirier, forearm stand, équilibres sur les mains.
+- The description list is shorter and stricter on purpose: **"équilibre" alone is
+  never used**, because it usually means "balance" (known false positive: Kind Yoga's
+  "Vinyasa & Yin" says "on équilibre"). "inversion" and "ATR" are name-only.
+
+### 4.2 Backbends
+- **Class name only** contains one of `backbends_class_name`: backbend(s),
+  back bend(s), extensions arrière, urdhva dhanurasana, dhanurasana, pont, arc.
+- **Never the description:** many Vinyasa classes mention backbends in passing
+  (e.g. Rasa's "VINYASA LUNCHTIME SPIRITUAL WARRIOR"), and you want specific ateliers
+  (e.g. Bandha's "ATELIER : Backbends").
+
+### 4.3 Flexibility useful for inversions
+- **Class name only.**
+- **Postures, always count** (`flexibility_class_name`): hanumanasana / hanumansana,
+  grand écart, splits, padmasana, lotus.
+  Note: "splits" brings in Sputnik's regular weekly "Flexibility: Splits".
+- **Generic words count only in a workshop** (`flexibility_workshop_class_name`):
+  souplesse, flexibility, flexibilité — **only if** the name also has a workshop word
+  (`workshop_words`): atelier, workshop, intensif, intensive, weekend / week-end,
+  stage, masterclass, immersion, retraite, retreat.
+  - ✅ "WEEKEND INTENSIF SOUPLESSE"
+  - ❌ "Vinyasa Souplesse", "SOUPLESSE FLOW", "Souplesse des jambes" (regular classes)
+  - ❌ "Formation Souplesse … certifiée" (teacher training: "formation" is not a
+    workshop word)
+
+### Checks done
+- Tests in `tests/test_filters.py` use real class names, including ones that must
+  **not** match.
+- Upcoming workshops confirmed to match: Mama Yoga Sentier "ARM BALANCE & TRANSITION"
+  (16 Jan), "HANDSTAND x SOUPLESSE" (23 Jan), "ATELIER DÉBUTER LES INVERSIONS"
+  (30 Jan), "WEEKEND INTENSIF SOUPLESSE" (26 Feb); Kind Yoga "Workshop :
+  Pinchamayurasana" (20 Dec).
+
+## 5. What is shown for each class
+
+| Field | Rule | Platform |
+|---|---|---|
+| **Teacher** | bsport: if there's a **substitute** (`coach_override`), show the substitute — or "Substitute" if their name is unknown — never the regular teacher. Last name "." → first name only. Mindbody: whoever the widget shows. | all |
+| **Substitute** label | Shown in the teacher box when bsport says there's a substitute. Mindbody gives no substitute info → never shown. | bsport only |
+| **Class name** | bsport: `name_override` (studio renamed that one class) wins over the usual name. | all |
+| **Full** badge | bsport: `full: true`. Mindbody new widget: no spots left. Bandha (old widget): the button says "Join Waitlist" / "Liste d'attente". | all |
+| **Spots left** | Capacity − bookings, never below 0, counting **all** booking channels. Not shown when unknown (Bandha). | bsport, Mindbody new widget |
+| **Times** | Shown in Paris time. | all |
+
+## 6. Partner apps (Wellpass, ClassPass)
+
+Only bsport studios give this information. Your apps are set in `app/bsport.py`:
+`PARTNERS = {"wellpass": "Wellpass", "classpass": "ClassPass"}`
+(other ids in the data: `usc` = Urban Sports Club, `wellhub`).
+
+- **"Not on …" tag** (small, bottom-right corner of the card):
+  - studio closed the class to **all** partner apps (`available_on_partnership: false`)
+    → **"Not on partner apps"** (generic);
+  - otherwise, for each of your apps: not listed for the class, or status not `LIVE`
+    (e.g. `TO_BE_PUBLISHED`) → **"Not on Wellpass"** / **"Not on ClassPass"**;
+  - the studio gives no per-app details → nothing is shown.
+- **Partner cap** (in the "spots left" line):
+  - a limit set for one app (`spot_limit`) → **"Wellpass: max N"** (the smaller of that
+    limit and the combined cap);
+  - only a combined limit for all partners (`partner_max_booking_count`) →
+    **"Partner apps: max N"** (generic);
+  - not shown if none of your apps can book the class.
+- Limitation: bsport doesn't say how many current bookings came from partner apps, so the
+  page shows the **cap**, not the exact number of partner spots left. With
+  "13 spots left · Partner apps: max 6", you can book at most 6 through the app.
+- Mindbody studios (Sputnik, Gerard Arnaud Yoga, Bandha): no partner info → no tag, even
+  when a class isn't on Wellpass.
+
+## 7. Colors
+
+- Each **studio** and each **teacher** keeps the same color every week, stored in
+  `config/colors.yaml` (hue 0–359). Edit it by hand to choose a color.
+- Studios are kept different from other studios, teachers from other teachers; a teacher
+  may share a color with a studio.
+- A new name gets the hue farthest from the ones already used in its group.
+- *Where:* `app/colors.py`, `config/colors.yaml`.
+
+## 8. Studios needing attention
+
+- A studio that fails to load or returns **0 classes** is listed at the bottom of the page
+  under "⚠️ Check these studios"; the others still run. No retries.

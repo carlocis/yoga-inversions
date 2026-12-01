@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from scraper.bsport import HEADERS, TIMEOUT  # same User-Agent and timeout
+from app.bsport import HEADERS, TIMEOUT  # same User-Agent and timeout
 
 WIDGET_URL = "https://go.mindbodyonline.com/book/widgets/schedules/view/{widget_id}/schedule"
 HEALCODE_URL = "https://widgets.mindbodyonline.com/widgets/schedules/{widget_id}/load_markup"
