@@ -65,3 +65,32 @@ def test_description_ignores_generic_terms():
     # "inversion" and "ATR" are name-only keywords
     assert not is_inversion(cls("Vinyasa", "Quelques inversions douces"))
     assert not is_inversion(cls("Vinyasa", "Préparation ATR"))
+
+
+# --- Backbends: class NAME only -------------------------------------------
+@pytest.mark.parametrize(
+    "name",
+    [
+        "ATELIER : Backbends - Strength, Space & Freedom",
+        "Backbend workshop",
+        "Atelier back bends",
+        "Atelier Extensions arrière",
+        "ATELIER EXTENSIONS ARRIERE",
+    ],
+)
+def test_backbend_names(name):
+    assert is_inversion(cls(name)) == "backbends"
+
+
+def test_backbends_in_description_are_ignored():
+    """Rasa's Vinyasa class mentions backbends in its description: not a backbend class."""
+    c = cls("VINYASA LUNCHTIME SPIRITUAL WARRIOR (fr/eng)", "Flow with twists and backbends.")
+    assert is_inversion(c) is None
+
+
+def test_inversion_wins_over_backbends():
+    assert is_inversion(cls("Inversions & Backbends")) == "inversion"
+
+
+def test_plain_inversion_category():
+    assert is_inversion(cls("Handstand")) == "inversion"

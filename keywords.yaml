@@ -24,3 +24,13 @@ description:
   - poirier
   - forearm stand
   - équilibres sur les mains
+
+# Backbend workshops/classes: checked against the class NAME only, never the
+# description (plenty of Vinyasa classes just mention backbends in passing).
+# Shown on the page with a "Backbends" label.
+backbends_class_name:
+  - backbend
+  - backbends
+  - back bend
+  - back bends
+  - extensions arrière

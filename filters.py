@@ -1,4 +1,4 @@
-"""Decide whether a class is an inversion class, based on keywords.yaml."""
+"""Decide whether a class is an inversion (or backbend) class, based on keywords.yaml."""
 
 import re
 import unicodedata
@@ -27,15 +27,23 @@ def _compile(keywords: list[str]) -> re.Pattern:
 
 
 def load_matcher(path: Path = KEYWORDS_FILE):
-    """Read keywords.yaml and return a function is_inversion(class_dict) -> bool."""
+    """Read keywords.yaml and return a function match(class_dict).
+
+    match() returns "inversion", "backbends" or None, so it can be used as a
+    yes/no test too (None means no match). A class matching both counts as
+    "inversion".
+    """
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     name_re = _compile(config["class_name"])
     desc_re = _compile(config["description"])
+    backbend_re = _compile(config.get("backbends_class_name") or ["(none)"])
 
-    def is_inversion(cls: dict) -> bool:
-        return bool(
-            name_re.search(normalize(cls.get("class_name", "")))
-            or desc_re.search(normalize(cls.get("description", "")))
-        )
+    def match(cls: dict) -> str | None:
+        name = normalize(cls.get("class_name", ""))
+        if name_re.search(name) or desc_re.search(normalize(cls.get("description", ""))):
+            return "inversion"
+        if backbend_re.search(name):
+            return "backbends"
+        return None
 
-    return is_inversion
+    return match

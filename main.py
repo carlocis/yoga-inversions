@@ -58,9 +58,11 @@ def main() -> None:
         log.info("%s: %d classes fetched", name, len(classes))
         all_classes.extend(classes)
 
-    # 2. Keep inversion classes, sorted by start time.
-    is_inversion = load_matcher()
-    matches = sorted((c for c in all_classes if is_inversion(c)), key=lambda c: c["start"])
+    # 2. Keep inversion (and backbend) classes, sorted by start time.
+    match = load_matcher()
+    for c in all_classes:
+        c["category"] = match(c)  # "inversion", "backbends" or None
+    matches = sorted((c for c in all_classes if c["category"]), key=lambda c: c["start"])
 
     # 3. Group by day: [("Monday 30 November", [class, ...]), ...]
     days = [
@@ -74,6 +76,8 @@ def main() -> None:
         print(label)
         for c in classes:
             full = "  [FULL]" if c["is_full"] else ""
+            if c["category"] == "backbends":
+                full += "  [backbends]"
             for app in c.get("not_on") or []:
                 full += f"  [not on {app}]"
             if c.get("spots_left") is not None:
