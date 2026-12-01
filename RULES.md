@@ -14,13 +14,16 @@ Keep this file up to date whenever a rule changes.
   including classes that already happened earlier today.
   *Why not Monday–Sunday?* Mindbody widgets only show classes from today on, so past days
   of the week would be incomplete for those studios.
-- **The weekly online run** (`python main.py --next-week`, every **Sunday at 23:00 Paris
+- **The weekly online run** (`python main.py --week next`, every **Sunday at 23:00 Paris
   time** in winter): **Monday to Sunday of the coming week**.
   - If it runs on a Monday (GitHub started late, or summer time, when the run happens at
     00:00 Paris time) it shows **that same** Monday–Sunday.
   - Mindbody's new-style widgets always show **today + 7 days** and can't be asked for
-    other dates, so on Sunday evening they just cover up to next Sunday. Run on another
-    day, `--next-week` would miss the end of the week for those studios.
+    other dates, so on Sunday evening they just cover up to next Sunday.
+- **A manual online run** (GitHub → Actions → Update page → Run workflow) shows the
+  **current** Monday–Sunday by default (`--week this`), or the coming week if you pick
+  "next". With "this", days already past are empty for Mindbody studios (their widgets
+  don't show past days); bsport studios still show them.
 - *Where:* `main.py` (`date_range`), `.github/workflows/update-page.yml` (schedule).
 
 ## 2. Which studios and locations

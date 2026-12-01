@@ -7,10 +7,16 @@ name: Update page
 on:
   schedule:
     # Cron times are in UTC. 22:00 UTC = 23:00 in Paris in winter (CET).
-    # In summer (CEST) it runs at 00:00 Paris time; main.py --next-week handles that.
+    # In summer (CEST) it runs at 00:00 Paris time; main.py --week next handles that.
     # GitHub may start scheduled runs a few minutes late.
     - cron: "0 22 * * 0"   # Sunday
   workflow_dispatch:       # "Run workflow" button
+    inputs:
+      week:
+        description: "Which week to show"
+        type: choice
+        options: [this, next]
+        default: this
 
 permissions:
   contents: write   # to save new teacher colors in config/colors.yaml
@@ -37,8 +43,10 @@ jobs:
       - name: Run tests (stop here if anything is broken)
         run: pytest -q
 
-      - name: Build the page for Monday-Sunday of the coming week
-        run: python main.py --next-week
+      # Sunday schedule -> the coming week; "Run workflow" button -> the week you pick
+      # (default: the current week).
+      - name: Build the page
+        run: python main.py --week "${{ github.event_name == 'schedule' && 'next' || inputs.week }}"
 
       - name: Save new teacher colors, if any
         run: |
