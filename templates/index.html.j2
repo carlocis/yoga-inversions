@@ -34,6 +34,11 @@
   .name { font-weight:600; }
   .meta { color:var(--muted); font-size:.875rem; }
   .subst { display:block; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.75; margin-bottom:1px; }
+  .spots { color:var(--muted); font-size:.8rem; margin-top:3px; }
+  .apps { flex-shrink:0; max-width:26%; font-size:.75rem; font-weight:700; text-align:center; color:#b26a00;
+          border:1px dashed #e0a040; border-radius:8px; padding:5px 8px; }
+  .apps span { display:block; }
+  @media (prefers-color-scheme: dark) { .apps { color:#f0b860; border-color:#a07020; } }
   .badge { display:inline-block; font-size:.7rem; font-weight:700; text-transform:uppercase; padding:1px 7px;
            border-radius:999px; background:#d64f4f; color:#fff; margin-left:6px; vertical-align:2px; }
   .empty, .warn { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
@@ -58,7 +63,9 @@
     <div class="info">
       <div class="name">{{ c.class_name }}{% if c.is_full %}<span class="badge">Full</span>{% endif %}</div>
       <span class="studio" style="--h:{{ c.studio | studio_hue }}">{{ c.studio }}</span>
+      {% set bits = [] %}{% if c.spots_left is not none %}{% set _ = bits.append(c.spots_left ~ " spot" ~ ("s" if c.spots_left != 1 else "") ~ " left") %}{% endif %}{% for label, n in c.partner_caps %}{% set _ = bits.append(label ~ ": max " ~ n) %}{% endfor %}{% if bits %}<div class="spots">{{ bits | join(" · ") }}</div>{% endif %}
     </div>
+    {% if c.not_on %}<div class="apps">{% for app in c.not_on %}<span>Not on {{ app }}</span>{% endfor %}</div>{% endif %}
     {% if c.teacher %}<div class="teacher" style="--h:{{ c.teacher | teacher_hue }}">{% if c.is_substitute %}<span class="subst">Substitute</span>{% endif %}{{ c.teacher }}</div>{% endif %}
   </div>
   {% endfor %}

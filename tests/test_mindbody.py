@@ -50,6 +50,8 @@ def test_fetch_classes(monkeypatch):
     assert c["start"].hour == 19  # 18:00 UTC = 19:00 in Paris in winter
     assert c["is_full"] is True
     assert c["booking_url"] == "https://b"
+    assert c["spots_left"] == 0  # capacity 10, 10 registered
+    assert c["not_on"] == [] and c["partner_caps"] == []  # Mindbody: unknown
 
 
 def test_location_filter(monkeypatch):
@@ -103,3 +105,4 @@ def test_fetch_healcode(monkeypatch):
     assert (hs["start"].hour, hs["start"].tzname()) == (18, "CET")
     assert hs["is_full"] is False
     assert vin["is_full"] is True  # "Join Waitlist" means full
+    assert hs["spots_left"] is None  # not shown by this widget

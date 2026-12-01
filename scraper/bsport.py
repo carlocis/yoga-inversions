@@ -17,6 +17,9 @@ HEADERS = {"User-Agent": "yoga-inversions-personal-script/0.1 (weekly class list
 TIMEOUT = 15  # seconds per request
 MAX_PAGES = 20  # safety net so a misbehaving API can't make us loop forever
 PARIS = ZoneInfo("Europe/Paris")
+# Partner apps you book with: bsport's id -> name shown on the page.
+PARTNERS = {"wellpass": "Wellpass", "classpass": "ClassPass"}
+GENERIC_PARTNERS = "partner apps"
 
 
 def _get_all_pages(url: str, params: dict) -> list[dict]:
@@ -106,6 +109,53 @@ def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
                 "duration_min": o.get("duration_minute"),
                 "is_full": bool(o.get("full")),
                 "booking_url": studio.get("booking_url", ""),
+                "spots_left": _spots_left(o),
+                **_partner_info(o),
             }
         )
     return classes
+
+
+def _spots_left(o: dict) -> int | None:
+    """Total free spots (all booking channels). None if the class has no capacity set."""
+    capacity = o.get("effectif")
+    if not capacity:
+        return None
+    return max(capacity - (o.get("validated_booking_count") or 0), 0)
+
+
+def _partner_info(o: dict) -> dict:
+    """Which of your partner apps (PARTNERS) can book this class, and with what cap?
+
+    Returns {"not_on": [...], "partner_caps": [(label, n), ...]}, e.g.
+      {"not_on": ["ClassPass"], "partner_caps": [("Wellpass", 6)]}
+
+    - available_on_partnership false -> closed to ALL partner apps: generic
+      "partner apps".
+    - "partnership_offers" lists each app the studio works with (classpass,
+      usc, wellhub, wellpass...): status "LIVE" = published there,
+      "TO_BE_PUBLISHED" = not (yet). An app missing from a non-empty list =
+      the class isn't offered there. An empty list = no details: say nothing.
+    - Caps: spot_limit (one app) and partner_max_booking_count (all partner
+      apps together). bsport doesn't say how many current bookings came from
+      partners, so we can only show the cap, not the exact spots left.
+    """
+    combined_cap = o.get("partner_max_booking_count") or None
+    if o.get("available_on_partnership") is False:
+        return {"not_on": [GENERIC_PARTNERS], "partner_caps": []}
+
+    entries = {p.get("partnership_identifier"): p for p in o.get("partnership_offers") or []}
+    not_on, caps = [], []
+    if entries:
+        for key, label in PARTNERS.items():
+            e = entries.get(key)
+            if not e or e.get("status") != "LIVE" or not e.get("allowed_on_partner", True):
+                not_on.append(label)
+                continue
+            if e.get("spot_limit"):  # a limit set for this app specifically
+                caps.append((label, min(c for c in (e["spot_limit"], combined_cap) if c)))
+    # A cap for all partners together, with no app-specific limit: say it generically,
+    # unless none of your apps can book the class anyway.
+    if combined_cap and not caps and len(not_on) < len(PARTNERS):
+        caps.append((GENERIC_PARTNERS.capitalize(), combined_cap))
+    return {"not_on": not_on, "partner_caps": caps}

@@ -74,6 +74,12 @@ def main() -> None:
         print(label)
         for c in classes:
             full = "  [FULL]" if c["is_full"] else ""
+            for app in c.get("not_on") or []:
+                full += f"  [not on {app}]"
+            if c.get("spots_left") is not None:
+                full += f"  {c['spots_left']} left"
+            for label, n in c.get("partner_caps") or []:
+                full += f" ({label} max {n})"
             sub = "substitute: " if c.get("is_substitute") else ""
             teacher = f" ({sub}{c['teacher']})" if c["teacher"] else ""
             print(f"  {c['start']:%H:%M}  {c['class_name']} — {c['studio']}{teacher}{full}")

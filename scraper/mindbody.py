@@ -89,6 +89,13 @@ def _parse_start(s: str) -> datetime:
     return datetime.fromisoformat(s).astimezone(PARIS)
 
 
+def _spots_left(c: dict) -> int | None:
+    capacity = c.get("capacity")
+    if not capacity:
+        return None
+    return max(capacity - (c.get("numberRegistered") or 0), 0)
+
+
 def _is_full(c: dict) -> bool:
     capacity = c.get("capacity") or 0
     if capacity and (c.get("numberRegistered") or 0) >= capacity:
@@ -149,6 +156,9 @@ def _fetch_healcode(studio: dict, start: date, end: date) -> list[dict]:
                 "is_full": bool(re.search(r"waitlist|liste d.attente", block, re.I)),
                 "is_substitute": False,  # the widget doesn't say
                 "booking_url": studio.get("booking_url", ""),
+                "spots_left": None,  # not shown by this widget
+                "not_on": [],  # unknown: Mindbody widgets have no partner-app info
+                "partner_caps": [],
             }
         )
     return classes
@@ -195,6 +205,9 @@ def _fetch_branded_web(studio: dict, start: date, end: date) -> list[dict]:
                 "is_full": _is_full(c),
                 "is_substitute": False,  # the widget doesn't say
                 "booking_url": studio.get("booking_url", ""),
+                "spots_left": _spots_left(c),
+                "not_on": [],  # unknown: Mindbody widgets have no partner-app info
+                "partner_caps": [],
             }
         )
     return classes
