@@ -1,7 +1,8 @@
 # yoga-inversions
 
-Lists the next 7 days of inversion classes (handstand, pincha, forearm stand,
-headstand…) at my favourite Paris yoga studios, and builds a small web page.
+Lists a week of inversion classes (handstand, pincha, forearm stand, headstand…) at my
+favourite Paris yoga studios, plus specific backbend and flexibility ateliers useful for
+inversions, and builds a small web page, also published online every week.
 
 ## How to run
 
@@ -18,7 +19,8 @@ open output/index.html           # view the page (macOS)
 pytest                           # run the tests
 ```
 
-The page shows today and the next 6 days (7 days in total), including classes that already happened today.
+`python main.py` shows today and the next 6 days (7 days in total), including classes that
+already happened today; `--week this` / `--week next` show a Monday–Sunday week.
 Keywords live in `config/keywords.yaml`; edit them without touching code.
 
 **All the rules** (what appears on the page and why) are explained in plain language in
@@ -35,13 +37,17 @@ GitHub Actions (`.github/workflows/update-page.yml`). The page is public.
 - If a run fails (e.g. a test broke), GitHub emails you and the previous page stays online.
 - When new teachers appear, the run saves their colors in `config/colors.yaml` and
   commits it, so run `git pull` before changing files on your Mac.
+- The page is **not** refreshed during the week: spots left, "Full" and substitutes are as
+  of Sunday evening. Use **Run workflow** for fresher data.
+- GitHub **pauses scheduled runs after 60 days without any commit** in a public repository.
+  It emails you first; turn it back on in Actions → Update page → **Enable workflow**.
 
 ## Project layout
 
 ```
 main.py            run this: fetch → filter → print summary → write output/index.html
 config/            the files you edit
-  studios.yaml       your studios (platform, ids, booking link)
+  studios.yaml       your studios (platform, ids, booking link: kept but not shown)
   keywords.yaml      words that select classes
   colors.yaml        color of each studio/teacher (filled in automatically)
 app/               the code
@@ -77,6 +83,7 @@ Studios using **bsport** or **Mindbody** are supported.
     booking_url: "https://example.com/planning"
 ```
 
+   `booking_url` is optional and no longer shown on the page (there's no "Book" button).
 5. Run `python main.py`. If the studio fails or returns 0 classes, it is listed under
    "⚠️ Check these studios".
 
