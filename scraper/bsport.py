@@ -73,7 +73,11 @@ def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
     wanted = studio.get("establishment_id")
     if wanted is not None:
         wanted = set(wanted) if isinstance(wanted, list) else {wanted}
-        offers = [o for o in offers if o.get("establishment") in wanted]
+        # establishment_override = the class was moved to another room/location
+        offers = [
+            o for o in offers
+            if (o.get("establishment_override") or o.get("establishment")) in wanted
+        ]
 
     # Teacher names are "nice to have": if that request fails, keep the classes.
     try:
@@ -84,12 +88,20 @@ def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
 
     classes = []
     for o in offers:
+        # coach_override = a substitute teacher for this one class.
+        substitute = o.get("coach_override")
+        if substitute:
+            teacher = teachers.get(substitute, "Substitute")
+        else:
+            teacher = teachers.get(o.get("coach"), "")
         classes.append(
             {
                 "studio": studio["name"],
-                "class_name": (o.get("activity_name") or "").strip(),
+                # name_override = the studio renamed this one class
+                "class_name": (o.get("name_override") or o.get("activity_name") or "").strip(),
                 "description": o.get("description_override") or "",
-                "teacher": teachers.get(o.get("coach"), ""),
+                "teacher": teacher,
+                "is_substitute": bool(substitute),
                 "start": datetime.fromisoformat(o["date_start"]).astimezone(PARIS),
                 "duration_min": o.get("duration_minute"),
                 "is_full": bool(o.get("full")),

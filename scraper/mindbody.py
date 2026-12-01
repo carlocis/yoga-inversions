@@ -147,6 +147,7 @@ def _fetch_healcode(studio: dict, start: date, end: date) -> list[dict]:
                 "duration_min": duration,
                 # A full class offers "Join Waitlist" / "Liste d'attente" instead of "S'inscrire".
                 "is_full": bool(re.search(r"waitlist|liste d.attente", block, re.I)),
+                "is_substitute": False,  # the widget doesn't say
                 "booking_url": studio.get("booking_url", ""),
             }
         )
@@ -192,6 +193,7 @@ def _fetch_branded_web(studio: dict, start: date, end: date) -> list[dict]:
                 "start": when,
                 "duration_min": c.get("duration"),
                 "is_full": _is_full(c),
+                "is_substitute": False,  # the widget doesn't say
                 "booking_url": studio.get("booking_url", ""),
             }
         )

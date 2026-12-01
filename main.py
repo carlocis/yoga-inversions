@@ -74,7 +74,8 @@ def main() -> None:
         print(label)
         for c in classes:
             full = "  [FULL]" if c["is_full"] else ""
-            teacher = f" ({c['teacher']})" if c["teacher"] else ""
+            sub = "substitute: " if c.get("is_substitute") else ""
+            teacher = f" ({sub}{c['teacher']})" if c["teacher"] else ""
             print(f"  {c['start']:%H:%M}  {c['class_name']} — {c['studio']}{teacher}{full}")
         print()
     if not matches:
