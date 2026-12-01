@@ -1,7 +1,6 @@
 """List this week's inversion classes at your favourite studios.
 
-Run:  python main.py                  today + the next 6 days
-      python main.py --week this      Monday-Sunday of the current week
+Run:  python main.py                  Monday-Sunday of the current week
       python main.py --week next      Monday-Sunday of the coming week
                                       (used by the Sunday-evening online run)
 Prints a summary and writes output/index.html.
@@ -36,29 +35,26 @@ def day_label(d: date) -> str:
     return d.strftime("%A %d %B")  # e.g. "Monday 30 November"
 
 
-def date_range(week: str | None) -> tuple[date, date]:
+def date_range(week: str = "this") -> tuple[date, date]:
     """The 7 days to show (see RULES.md, "Which dates").
 
-    week=None   -> today + the next 6 days
-    week="this" -> Monday-Sunday of the current week
+    week="this" -> Monday-Sunday of the current week (days already past are empty for
+                   Mindbody studios: their widgets don't show past days)
     week="next" -> Monday-Sunday of the coming week; on a Monday (late Sunday run,
                    or summer time) -> that same week
     """
     today = datetime.now(PARIS).date()
-    if week == "this":
-        start = today - timedelta(days=today.weekday())
-    elif week == "next":
+    if week == "next":
         start = today + timedelta(days=(7 - today.weekday()) % 7)
     else:
-        # Not Monday-Sunday by default: Mindbody widgets don't show past days.
-        start = today
+        start = today - timedelta(days=today.weekday())
     return start, start + timedelta(days=6)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="List the week's inversion classes.")
-    parser.add_argument("--week", choices=["this", "next"],
-                        help="Monday-Sunday of this/next week (default: today + 6 days)")
+    parser.add_argument("--week", choices=["this", "next"], default="this",
+                        help="Monday-Sunday of this week (default) or next week")
     args = parser.parse_args()
 
     studios = yaml.safe_load((ROOT / "config" / "studios.yaml").read_text(encoding="utf-8"))["studios"]

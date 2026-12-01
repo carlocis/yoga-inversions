@@ -11,16 +11,15 @@ python3 -m venv .venv            # once
 source .venv/bin/activate        # each new terminal
 pip install -r requirements.txt  # once (or when requirements change)
 
-python main.py                   # prints the week + writes output/index.html
-python main.py --week this       # same, for Monday–Sunday of the current week
+python main.py                   # this week (Mon–Sun): prints it + writes output/index.html
 python main.py --week next       # same, for Monday–Sunday of the coming week
 open output/index.html           # view the page (macOS)
 
 pytest                           # run the tests
 ```
 
-`python main.py` shows today and the next 6 days (7 days in total), including classes that
-already happened today; `--week this` / `--week next` show a Monday–Sunday week.
+The page shows Monday to Sunday of the current week, including days already past (empty
+for Mindbody studios, whose widgets don't show past days); `--week next` shows the coming week.
 Keywords live in `config/keywords.yaml`; edit them without touching code.
 
 **All the rules** (what appears on the page and why) are explained in plain language in

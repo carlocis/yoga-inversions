@@ -24,10 +24,14 @@ def fake_now(day):
         ("2026-12-01", "this", ("2026-11-30", "2026-12-06")),  # Tuesday -> this Mon-Sun
         ("2026-12-06", "this", ("2026-11-30", "2026-12-06")),  # Sunday -> this Mon-Sun
         ("2026-11-30", "this", ("2026-11-30", "2026-12-06")),  # Monday
-        ("2026-12-01", None, ("2026-12-01", "2026-12-07")),    # default: today + 6 days
     ],
 )
 def test_date_range(monkeypatch, today, week, expected):
     monkeypatch.setattr(main, "datetime", fake_now(today))
     start, end = main.date_range(week)
     assert (start, end) == tuple(date.fromisoformat(d) for d in expected)
+
+
+def test_default_is_this_week(monkeypatch):
+    monkeypatch.setattr(main, "datetime", fake_now("2026-12-01"))  # a Tuesday
+    assert main.date_range() == (date(2026, 11, 30), date(2026, 12, 6))
