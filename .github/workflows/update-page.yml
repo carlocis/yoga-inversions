@@ -1,4 +1,4 @@
-# Rebuilds the page every Sunday evening and publishes it on GitHub Pages:
+# Rebuilds the page every morning and every Sunday evening, and publishes it on GitHub Pages:
 #   https://carlocis.github.io/yoga-inversions/
 # Can also be started by hand: GitHub -> Actions -> "Update page" -> Run workflow.
 
@@ -6,10 +6,10 @@ name: Update page
 
 on:
   schedule:
-    # Cron times are in UTC. 22:00 UTC = 23:00 in Paris in winter (CET).
-    # In summer (CEST) it runs at 00:00 Paris time; main.py --week next handles that.
+    # Cron times are in UTC (Paris = UTC+1 in winter, UTC+2 in summer).
     # GitHub may start scheduled runs a few minutes late.
-    - cron: "0 22 * * 0"   # Sunday
+    - cron: "0 6 * * *"    # every day, 07:00 Paris in winter (08:00 in summer): current week
+    - cron: "0 22 * * 0"   # Sunday, 23:00 Paris in winter (00:00 in summer): coming week
   workflow_dispatch:       # "Run workflow" button
     inputs:
       week:
@@ -43,10 +43,10 @@ jobs:
       - name: Run tests (stop here if anything is broken)
         run: pytest -q
 
-      # Sunday schedule -> the coming week; "Run workflow" button -> the week you pick
-      # (default: the current week).
+      # Sunday evening run -> the coming week; daily morning run -> the current week;
+      # "Run workflow" button -> the week you pick (default: the current week).
       - name: Build the page
-        run: python main.py --week "${{ github.event_name == 'schedule' && 'next' || inputs.week }}"
+        run: python main.py --week "${{ github.event.schedule == '0 22 * * 0' && 'next' || inputs.week || 'this' }}"
 
       - name: Save new teacher colors, if any
         run: |
@@ -54,7 +54,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add config/colors.yaml
-            git commit -m "Add colors for new teachers (weekly run)"
+            git commit -m "Add colors for new teachers (automatic run)"
             git push
           fi
 

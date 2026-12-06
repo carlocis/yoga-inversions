@@ -27,17 +27,18 @@ Keywords live in `config/keywords.yaml`; edit them without touching code.
 
 ## Online page
 
-**https://carlocis.github.io/yoga-inversions/**: rebuilt automatically every **Sunday at
-23:00** (Paris time, winter; midnight in summer) for Monday–Sunday of the coming week, by
-GitHub Actions (`.github/workflows/update-page.yml`). The page is public.
+**https://carlocis.github.io/yoga-inversions/**: rebuilt automatically by GitHub Actions
+(`.github/workflows/update-page.yml`). The page is public.
+- **Every day at 07:00** (Paris time in winter; 08:00 in summer): the current Monday–Sunday,
+  so spots left, "Full" and substitutes are at most a day old.
+- **Every Sunday at 23:00** (midnight in summer): Monday–Sunday of the coming week.
 
 - Rebuild it now: GitHub → **Actions** → **Update page** → **Run workflow** (pick "this"
   for the current week, the default, or "next").
 - If a run fails (e.g. a test broke), GitHub emails you and the previous page stays online.
 - When new teachers appear, the run saves their colors in `config/colors.yaml` and
   commits it, so run `git pull` before changing files on your Mac.
-- The page is **not** refreshed during the week: spots left, "Full" and substitutes are as
-  of Sunday evening. Use **Run workflow** for fresher data.
+- Between morning runs the page doesn't change. Use **Run workflow** for fresher data.
 - GitHub **pauses scheduled runs after 60 days without any commit** in a public repository.
   It emails you first; turn it back on in Actions → Update page → **Enable workflow**.
 

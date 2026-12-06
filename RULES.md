@@ -21,9 +21,13 @@ Keep this file up to date whenever a rule changes.
     00:00 Paris time) it shows **that same** Monday–Sunday.
   - Mindbody's new-style widgets always show **today + 7 days** and can't be asked for
     other dates, so on Sunday evening they just cover up to next Sunday.
+- **The daily online run** (every day at **07:00 Paris time** in winter, 08:00 in summer:
+  GitHub's schedule is in UTC): **the current Monday–Sunday**, like a manual run. So the
+  page is refreshed each morning; on Sunday evening the weekly run switches it to the
+  coming week, and Monday morning's run rebuilds that same week with fresh data.
 - **A manual online run** (GitHub → Actions → Update page → Run workflow) shows the
   **current** Monday–Sunday by default, or the coming week if you pick "next".
-- *Where:* `main.py` (`date_range`), `.github/workflows/update-page.yml` (schedule).
+- *Where:* `main.py` (`date_range`), `.github/workflows/update-page.yml` (schedules).
 
 ## 2. Which studios and locations
 
@@ -39,6 +43,7 @@ Keep this file up to date whenever a rule changes.
   `widget_kind: healcode` = the older kind of widget.
 - Studios split into two entries on purpose (different addresses, same company):
   Yoga Village (Capucines / Batignolles), Baba Yoga Club (Chabrol / Grand Cerf).
+  Their classes and teachers are downloaded **once per run** and shared by both entries.
 - Centre Sivananda: its four rooms at the same address are one studio.
 - Deliberately left out: online classes; Baba's café, massage, event venues and Reformer
   room; Yoga Village's outdoor Montmartre garden; La Canopée Trudaine (no classes);

@@ -2,7 +2,19 @@
 
 from datetime import date
 
+import pytest
+
 from app import bsport
+
+
+@pytest.fixture(autouse=True)
+def isolated():
+    """Each test starts with no remembered downloads."""
+    bsport._fetch_offers.cache_clear()
+    bsport.fetch_teachers.cache_clear()
+    yield
+    bsport._fetch_offers.cache_clear()
+    bsport.fetch_teachers.cache_clear()
 
 
 def offer(**changes):
@@ -30,8 +42,10 @@ COACHES = [
 ]
 
 
-def fake_api(offers):
+def fake_api(offers, calls=None):
     def get_all_pages(url, params):
+        if calls is not None:
+            calls.append("coach" if "/coach/" in url else "offer")
         return COACHES if "/coach/" in url else offers
     return get_all_pages
 
@@ -156,3 +170,13 @@ def test_spots_left(monkeypatch):
         offer(id=3, effectif=None),                            # no capacity set
     ]
     assert [c["spots_left"] for c in fetch(monkeypatch, offers)] == [13, 0, None]
+
+
+# --- fewer requests -----------------------------------------------------------
+
+def test_two_studios_of_one_company_download_once(monkeypatch):
+    calls = []
+    monkeypatch.setattr(bsport, "_get_all_pages", fake_api([offer()], calls))
+    for name in ("Baba Chabrol", "Baba Grand Cerf"):
+        bsport.fetch_classes({"name": name, "company_id": 987}, date(2026, 12, 1), date(2026, 12, 7))
+    assert calls == ["offer", "coach"]

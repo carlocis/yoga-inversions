@@ -1,11 +1,14 @@
 """Fetch classes from studios that use the bsport booking platform.
 
-bsport exposes public JSON endpoints (no login needed). We make one pass per
-studio: a few paginated requests for classes, a few for teachers. No retries.
+bsport exposes public JSON endpoints (no login needed). No retries.
+To keep the load on bsport low:
+a company's classes and teachers are downloaded once per run, even if several
+studios in studios.yaml share it (Yoga Village, Baba Yoga Club).
 """
 
 import logging
 from datetime import date, datetime
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 import requests
@@ -45,18 +48,20 @@ def _teacher_name(user: dict) -> str:
     return f"{first} {last}"
 
 
+@lru_cache(maxsize=None)
 def fetch_teachers(company_id: int) -> dict[int, str]:
-    """Return {coach_id: "First Last"} for a bsport company."""
+    """Return {coach_id: "First Last"} for a bsport company (downloaded once per run)."""
     coaches = _get_all_pages(
         f"{API}/api/v1/coach/", {"company": company_id, "page_size": 200}
     )
     return {c["id"]: _teacher_name(c.get("user") or {}) for c in coaches}
 
 
-def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
-    """Return the studio's classes between start and end (inclusive), normalized."""
-    company_id = studio["company_id"]
-    offers = _get_all_pages(
+@lru_cache(maxsize=None)
+def _fetch_offers(company_id: int, start: date, end: date) -> list[dict]:
+    """All of a company's classes; remembered for the run (lru_cache), so studios
+    sharing a company don't download them twice. Callers must not modify the list."""
+    return _get_all_pages(
         f"{API}/book/v1/offer/",
         {
             "company": company_id,
@@ -65,6 +70,12 @@ def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
             "page_size": 200,
         },
     )
+
+
+def fetch_classes(studio: dict, start: date, end: date) -> list[dict]:
+    """Return the studio's classes between start and end (inclusive), normalized."""
+    company_id = studio["company_id"]
+    offers = _fetch_offers(company_id, start, end)
 
     # Classes the studio withdrew (canceled or hidden) stay in the data with
     # "available": false and don't appear on the public schedule: skip them.
