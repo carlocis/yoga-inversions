@@ -41,6 +41,7 @@ def load_matcher(path: Path = KEYWORDS_FILE):
 
     name_re, desc_re = regex("class_name"), regex("description")
     backbend_re = regex("backbends_class_name")
+    backbend_workshop_re = regex("backbends_workshop_class_name")
     flex_re = regex("flexibility_class_name")
     flex_workshop_re, workshop_re = regex("flexibility_workshop_class_name"), regex("workshop_words")
 
@@ -48,7 +49,7 @@ def load_matcher(path: Path = KEYWORDS_FILE):
         name = normalize(cls.get("class_name", ""))
         if name_re.search(name) or desc_re.search(normalize(cls.get("description", ""))):
             return "inversion"
-        if backbend_re.search(name):
+        if backbend_re.search(name) or (backbend_workshop_re.search(name) and workshop_re.search(name)):
             return "backbends"
         if flex_re.search(name) or (flex_workshop_re.search(name) and workshop_re.search(name)):
             return "flexibility"

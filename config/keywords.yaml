@@ -21,6 +21,9 @@ class_name:
   - sur les mains
   - équilibres sur les mains
   - équilibre sur les avant bras
+  - sirsasana                   # headstand (Sivananda ateliers)
+  - posture sur la tête
+  - postures sur la tête
 
 # Checked against the class DESCRIPTION. Keep these specific:
 # don't add "équilibre" alone, it usually just means "balance".
@@ -45,6 +48,12 @@ backbends_class_name:
   - dhanurasana
   - pont        # bridge / wheel
   - arc         # bow
+
+# Generic backbend words: count ONLY if the name also has a workshop word
+# (see workshop_words). "Atelier Extensions" counts; "Extensions & twists" doesn't.
+backbends_workshop_class_name:
+  - extension
+  - extensions
 
 # --- Flexibility useful for inversions (label "Flexibility") ----------------
 # Class NAME only. Postures: always count.

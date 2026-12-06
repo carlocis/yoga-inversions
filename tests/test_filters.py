@@ -108,6 +108,12 @@ def test_plain_inversion_category():
         # Kind Yoga, 20 December ("pincha" alone doesn't match the long word)
         ("Workshop : Pinchamayurasana, l'équilibre sur les avant bras & mobilité d’épaules", "inversion"),
         ("Atelier équilibre sur les avant-bras", "inversion"),  # hyphen
+        # Centre Sivananda (December/January)
+        ('Atelier "Posture sur la tête"', "inversion"),
+        ('Atelier "Au-delà de la posture sur la tête – explorer les variations"', "inversion"),
+        ("Sirsasana pas à pas", "inversion"),
+        ('Atelier "Extensions – Ouvrir le corps et le cœur"', "backbends"),
+        ("Masterclass Torsions et Backbends avec Charlotte Bentz - Guest Teacher", "backbends"),
         # Baba Yoga Club
         ("Intensif 5h Backbends LEVEL UP avec Anaïs", "backbends"),
         ("Intensif flexibilité – Hanches & Backbends", "backbends"),
@@ -150,6 +156,9 @@ def test_postures(name, category):
         "Souplesse et lâcher-prise en duo",
         # teacher training, not a workshop
         "Formation Souplesse Yoga & Mobilité 10h certifiée YACEP",
+        # "extensions" without a workshop word
+        "Extensions & twists",
+        "Vinyasa extension",
         # look-alike words
         "Arcane flow",
         "Ponté yoga",
@@ -157,6 +166,12 @@ def test_postures(name, category):
 )
 def test_regular_flexibility_classes_excluded(name):
     assert is_inversion(cls(name)) is None
+
+
+def test_sirsasana_in_description_is_ignored():
+    # Every regular Sivananda class includes the headstand: name only.
+    c = cls("Cours intermédiaire", "Les 12 postures de base, dont Sirsasana, la posture sur la tête.")
+    assert is_inversion(c) is None
 
 
 def test_postures_in_description_are_ignored():

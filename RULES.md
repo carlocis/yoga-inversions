@@ -39,9 +39,10 @@ Keep this file up to date whenever a rule changes.
   `widget_kind: healcode` = the older kind of widget.
 - Studios split into two entries on purpose (different addresses, same company):
   Yoga Village (Capucines / Batignolles), Baba Yoga Club (Chabrol / Grand Cerf).
+- Centre Sivananda: its four rooms at the same address are one studio.
 - Deliberately left out: online classes; Baba's café, massage, event venues and Reformer
   room; Yoga Village's outdoor Montmartre garden; La Canopée Trudaine (no classes);
-  Bandha's Reformer schedule and workshops widget (the workshops also appear in the
+  Sivananda's online classes, kitchen and Passerelle Debilly; Bandha's Reformer schedule and workshops widget (the workshops also appear in the
   regular schedule).
 - *Where:* `config/studios.yaml`, `app/bsport.py`, `app/mindbody.py`.
 
@@ -72,16 +73,22 @@ first one wins (only used internally; there are no labels on the page):
 ### 4.1 Inversions
 - **Class name** contains one of `class_name`: inversion(s), handstand, pincha,
   pinchamayurasana, forearm stand, headstand, arm balance, poirier, ATR,
-  sur les mains, équilibres sur les mains, équilibre sur les avant bras.
+  sur les mains, équilibres sur les mains, équilibre sur les avant bras,
+  sirsasana, posture(s) sur la tête.
 - **or the description** contains one of `description`: handstand, pincha,
   pinchamayurasana, poirier, forearm stand, équilibres sur les mains.
 - The description list is shorter and stricter on purpose: **"équilibre" alone is
   never used**, because it usually means "balance" (known false positive: Kind Yoga's
-  "Vinyasa & Yin" says "on équilibre"). "inversion" and "ATR" are name-only.
+  "Vinyasa & Yin" says "on équilibre"). "inversion", "ATR", "sirsasana" and "posture sur la tête" are name-only
+  (every regular Sivananda class includes the headstand, so a description match would
+  bring them all in; you want the Sivananda headstand ateliers).
 
 ### 4.2 Backbends
 - **Class name only** contains one of `backbends_class_name`: backbend(s),
   back bend(s), extensions arrière, urdhva dhanurasana, dhanurasana, pont, arc.
+- **Generic word, only in a workshop** (`backbends_workshop_class_name`): extension(s)
+  counts **only if** the name also has a workshop word (see 4.3), e.g. ✅ Sivananda's
+  "Atelier Extensions – Ouvrir le corps et le cœur", ❌ "Extensions & twists".
 - **Never the description:** many Vinyasa classes mention backbends in passing
   (e.g. Rasa's "VINYASA LUNCHTIME SPIRITUAL WARRIOR"), and you want specific ateliers
   (e.g. Bandha's "ATELIER : Backbends").
@@ -106,7 +113,9 @@ first one wins (only used internally; there are no labels on the page):
 - Upcoming workshops confirmed to match: Mama Yoga Sentier "ARM BALANCE & TRANSITION"
   (16 Jan), "HANDSTAND x SOUPLESSE" (23 Jan), "ATELIER DÉBUTER LES INVERSIONS"
   (30 Jan), "WEEKEND INTENSIF SOUPLESSE" (26 Feb); Kind Yoga "Workshop :
-  Pinchamayurasana" (20 Dec).
+  Pinchamayurasana" (20 Dec); Centre Sivananda "Atelier Posture sur la tête" (23 Jan) and "Atelier Extensions"
+  (30 Jan); Baba "Intensif 5h Backbends" (12 Dec) and "Intensif flexibilité – Hanches &
+  Backbends" (30 Jan); Kind Yoga "Masterclass Torsions et Backbends" (24 Jan).
 
 ## 5. What is shown for each class
 

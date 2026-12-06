@@ -82,6 +82,14 @@ studios:
     establishment_id: 14098          # Shala, 10 Rue Dussoubs, 75002
     booking_url: "https://www.babayogaclub.com/planning-general"
 
+  - name: "Centre Sivananda Paris"
+    platform: bsport
+    company_id: 4382
+    # rooms at 140 Rue du Faubourg Saint-Martin, 75010: Grande Salle, Salle de
+    # Méditation, Petite Salle, Salle 1er étage (left out: online, kitchen, Passerelle Debilly)
+    establishment_id: [14875, 14876, 14877, 14879]
+    booking_url: "https://sivanandaparis.org/horaire-des-cours/"
+
   # --- Mindbody studios (widget_id: see README "How to add a studio") ---
   - name: "Sputnik Yoga Space"
     platform: mindbody
