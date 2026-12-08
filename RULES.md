@@ -15,14 +15,16 @@ Keep this file up to date whenever a rule changes.
   - Days already past are **empty for Mindbody studios** (Sputnik, Gerard Arnaud Yoga,
     Bandha): their widgets only show classes from today on. bsport studios still show them.
   - `python main.py --week next`: Monday to Sunday of the coming week.
-- **The weekly online run** (`python main.py --week next`, every **Sunday at 23:00 Paris
+- **The weekly online run** (`python main.py --week next`, every **Sunday at 23:07 Paris
   time** in winter): **Monday to Sunday of the coming week**.
   - If it runs on a Monday (GitHub started late, or summer time, when the run happens at
-    00:00 Paris time) it shows **that same** Monday–Sunday.
+    00:07 Paris time) it shows **that same** Monday–Sunday.
   - Mindbody's new-style widgets always show **today + 7 days** and can't be asked for
     other dates, so on Sunday evening they just cover up to next Sunday.
-- **The daily online run** (every day at **07:00 Paris time** in winter, 08:00 in summer:
-  GitHub's schedule is in UTC): **the current Monday–Sunday**, like a manual run. So the
+- **The daily online run** (every day at **06:17 Paris time** in winter, 07:17 in summer,
+  because GitHub's schedule is in UTC): **the current Monday–Sunday**, like a manual run.
+  It's early on purpose: GitHub often starts scheduled runs late (by hours on busy days),
+  so the page is usually ready by 07:00. So the
   page is refreshed each morning; on Sunday evening the weekly run switches it to the
   coming week, and Monday morning's run rebuilds that same week with fresh data.
 - **A manual online run** (GitHub → Actions → Update page → Run workflow) shows the

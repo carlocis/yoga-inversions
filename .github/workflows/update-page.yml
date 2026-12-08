@@ -7,9 +7,11 @@ name: Update page
 on:
   schedule:
     # Cron times are in UTC (Paris = UTC+1 in winter, UTC+2 in summer).
-    # GitHub may start scheduled runs a few minutes late.
-    - cron: "0 6 * * *"    # every day, 07:00 Paris in winter (08:00 in summer): current week
-    - cron: "0 22 * * 0"   # Sunday, 23:00 Paris in winter (00:00 in summer): coming week
+    # GitHub often starts scheduled runs late (sometimes hours), most of all at
+    # busy times like the top of the hour: so odd minutes, and the morning run
+    # a bit early so the page is usually ready by 07:00.
+    - cron: "17 5 * * *"   # every day, 06:17 Paris in winter (07:17 in summer): current week
+    - cron: "7 22 * * 0"   # Sunday, 23:07 Paris in winter (00:07 in summer): coming week
   workflow_dispatch:       # "Run workflow" button
     inputs:
       week:
@@ -46,7 +48,7 @@ jobs:
       # Sunday evening run -> the coming week; daily morning run -> the current week;
       # "Run workflow" button -> the week you pick (default: the current week).
       - name: Build the page
-        run: python main.py --week "${{ github.event.schedule == '0 22 * * 0' && 'next' || inputs.week || 'this' }}"
+        run: python main.py --week "${{ github.event.schedule == '7 22 * * 0' && 'next' || inputs.week || 'this' }}"
 
       - name: Save new teacher colors, if any
         run: |

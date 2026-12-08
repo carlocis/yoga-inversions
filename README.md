@@ -29,9 +29,11 @@ Keywords live in `config/keywords.yaml`; edit them without touching code.
 
 **https://carlocis.github.io/yoga-inversions/**: rebuilt automatically by GitHub Actions
 (`.github/workflows/update-page.yml`). The page is public.
-- **Every day at 07:00** (Paris time in winter; 08:00 in summer): the current Monday–Sunday,
+- **Every day at 06:17** (Paris time in winter; 07:17 in summer): the current Monday–Sunday,
   so spots left, "Full" and substitutes are at most a day old.
-- **Every Sunday at 23:00** (midnight in summer): Monday–Sunday of the coming week.
+- **Every Sunday at 23:07** (00:07 in summer): Monday–Sunday of the coming week.
+- GitHub often starts these runs **late**, sometimes by hours. Check the "generated" time
+  at the top of the page.
 
 - Rebuild it now: GitHub → **Actions** → **Update page** → **Run workflow** (pick "this"
   for the current week, the default, or "next").
