@@ -53,6 +53,7 @@ config/            the files you edit
 app/               the code
   bsport.py          reads bsport studios
   mindbody.py        reads Mindbody widgets
+  eversports.py      reads Eversports widgets
   filters.py         keyword matching
   colors.py          picks colors
   page.html.j2       the page template (layout and styles)
@@ -63,7 +64,7 @@ RULES.md           every business rule, in plain language
 
 ## How to add a studio
 
-Studios using **bsport** or **Mindbody** are supported.
+Studios using **bsport**, **Mindbody** or **Eversports** are supported.
 
 1. Open the studio's planning/booking page in your browser.
 2. View the page source (`Cmd+Option+U` in Chrome) and search (`Cmd+F`) for
@@ -112,3 +113,22 @@ Many studios embed a public Mindbody schedule widget on their planning page.
 
 Studios that only link to `clients.mindbodyonline.com/classic/...` can't be read
 (that page is protected by a security check).
+
+### Eversports studios
+
+The eversports.fr studio pages are protected by a bot check, but studios usually embed
+an Eversports widget on their own planning page, which can be read.
+
+1. Open the studio's **own** planning page (e.g. `nayastudio.paris/planning`), view the
+   source (`Cmd+Option+U`) and search for `data-eversports-widget-id`.
+2. Add it to `config/studios.yaml`:
+
+```yaml
+  - name: "My Eversports Studio"
+    platform: eversports
+    widget_id: "e30f68c6-b3e0-40bd-9a59-2cb7db24bc2e"
+    booking_url: "https://example.com/planning"
+```
+
+   It must be the **schedule** widget (there are also prices and vouchers widgets);
+   otherwise the studio shows under "⚠️ Check these studios".

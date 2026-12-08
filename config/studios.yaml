@@ -106,3 +106,9 @@ studios:
     widget_kind: healcode            # older Mindbody widget
     widget_id: "2d1959470c0d"        # yoga schedule (2d443520c0d is Reformer/Pilates only)
     booking_url: "https://www.bandhayoga.paris/r%C3%A9servations"
+
+  # --- Eversports studios (widget_id: see README "How to add a studio") ---
+  - name: "Naya Studio"
+    platform: eversports
+    widget_id: "e30f68c6-b3e0-40bd-9a59-2cb7db24bc2e"   # 26 Rue des Tournelles, 75004
+    booking_url: "https://nayastudio.paris/planning/"

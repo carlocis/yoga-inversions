@@ -31,7 +31,7 @@ Keep this file up to date whenever a rule changes.
 
 ## 2. Which studios and locations
 
-- Studios are listed in `config/studios.yaml`, each with a `platform`: `bsport` or `mindbody`.
+- Studios are listed in `config/studios.yaml`, each with a `platform`: `bsport`, `mindbody` or `eversports`.
 - **bsport:** one company can have several locations (rooms, online classes, outdoor,
   events). Only classes at the `establishment_id`(s) listed for the studio are kept.
   It can be one number or a list (e.g. several rooms at the same address).
@@ -41,6 +41,7 @@ Keep this file up to date whenever a rule changes.
 - **Mindbody:** one widget per studio (`widget_id`). Optional `location:` keeps only
   classes at that location, for widgets that mix several studios.
   `widget_kind: healcode` = the older kind of widget.
+- **Eversports:** one schedule widget per studio (`widget_id`), e.g. Naya Studio.
 - Studios split into two entries on purpose (different addresses, same company):
   Yoga Village (Capucines / Batignolles), Baba Yoga Club (Chabrol / Grand Cerf).
   Their classes and teachers are downloaded **once per run** and shared by both entries.
@@ -57,6 +58,7 @@ Keep this file up to date whenever a rule changes.
 |---|---|---|
 | `available: false` → dropped | The studio withdrew or hid the class; it doesn't appear on the official schedule (confirmed on Chez Simone, Baba, Yoga Village). A **full** class is still `available: true`. | bsport |
 | `cancelled: true` → dropped | Cancelled class. | Mindbody (new widget) |
+| `isCancelled: true` → dropped | Cancelled class. | Eversports |
 | Outside the 7-day window → dropped | | all |
 
 Known limitation: the older Mindbody widget (Bandha) can't show which classes are
@@ -77,7 +79,7 @@ first one wins (only used internally; there are no labels on the page):
 
 ### 4.1 Inversions
 - **Class name** contains one of `class_name`: inversion(s), handstand, pincha,
-  pinchamayurasana, forearm stand, headstand, arm balance, poirier, ATR,
+  pinchamayurasana, forearm stand, headstand, arm balance(s), poirier, ATR,
   sur les mains, équilibres sur les mains, équilibre sur les avant bras,
   sirsasana, posture(s) sur la tête.
 - **or the description** contains one of `description`: handstand, pincha,
@@ -120,17 +122,18 @@ first one wins (only used internally; there are no labels on the page):
   (30 Jan), "WEEKEND INTENSIF SOUPLESSE" (26 Feb); Kind Yoga "Workshop :
   Pinchamayurasana" (20 Dec); Centre Sivananda "Atelier Posture sur la tête" (23 Jan) and "Atelier Extensions"
   (30 Jan); Baba "Intensif 5h Backbends" (12 Dec) and "Intensif flexibilité – Hanches &
-  Backbends" (30 Jan); Kind Yoga "Masterclass Torsions et Backbends" (24 Jan).
+  Backbends" (30 Jan); Kind Yoga "Masterclass Torsions et Backbends" (24 Jan);
+  Naya's weekly "Arm Balances", "Equilibres & Inversions", "Inversions & Flow".
 
 ## 5. What is shown for each class
 
 | Field | Rule | Platform |
 |---|---|---|
-| **Teacher** | bsport: if there's a **substitute** (`coach_override`), show the substitute — or "Substitute" if their name is unknown — never the regular teacher. Last name "." → first name only. Mindbody: whoever the widget shows. | all |
-| **Substitute** label | Shown in the teacher box when bsport says there's a substitute. Mindbody gives no substitute info → never shown. | bsport only |
+| **Teacher** | bsport: if there's a **substitute** (`coach_override`), show the substitute — or "Substitute" if their name is unknown — never the regular teacher. Last name "." → first name only. Mindbody, Eversports: whoever the schedule shows. | all |
+| **Substitute** label | Shown in the teacher box when bsport says there's a substitute. Mindbody and Eversports give no substitute info → never shown. | bsport only |
 | **Class name** | bsport: `name_override` (studio renamed that one class) wins over the usual name. | all |
-| **Full** badge | bsport: `full: true`. Mindbody new widget: no spots left. Bandha (old widget): the button says "Join Waitlist" / "Liste d'attente". | all |
-| **Spots left** | Capacity − bookings, never below 0, counting **all** booking channels. Not shown when unknown (Bandha). | bsport, Mindbody new widget |
+| **Full** badge | bsport: `full: true`. Mindbody new widget, Eversports: no spots left. Bandha (old widget): the button says "Join Waitlist" / "Liste d'attente". | all |
+| **Spots left** | Capacity − bookings, never below 0, counting **all** booking channels. Not shown when unknown (Bandha). | bsport, Mindbody new widget, Eversports |
 | **Times** | Shown in Paris time. | all |
 
 ## 6. Partner apps (Wellpass, ClassPass)
@@ -154,8 +157,8 @@ Only bsport studios give this information. Your apps are set in `app/bsport.py`:
 - Limitation: bsport doesn't say how many current bookings came from partner apps, so the
   page shows the **cap**, not the exact number of partner spots left. With
   "13 spots left · Partner apps: max 6", you can book at most 6 through the app.
-- Mindbody studios (Sputnik, Gerard Arnaud Yoga, Bandha): no partner info → no tag, even
-  when a class isn't on Wellpass.
+- Mindbody studios (Sputnik, Gerard Arnaud Yoga, Bandha) and Eversports (Naya): no
+  partner info → no tag, even when a class isn't on Wellpass.
 
 ## 7. Colors
 

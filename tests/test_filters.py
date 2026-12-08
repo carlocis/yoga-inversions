@@ -114,6 +114,10 @@ def test_plain_inversion_category():
         ("Sirsasana pas à pas", "inversion"),
         ('Atelier "Extensions – Ouvrir le corps et le cœur"', "backbends"),
         ("Masterclass Torsions et Backbends avec Charlotte Bentz - Guest Teacher", "backbends"),
+        # Naya Studio (Eversports), weekly
+        ("Arm Balances (Tous niveaux)", "inversion"),
+        ("Equilibres & Inversions (Tous niveaux)", "inversion"),
+        ("Inversions & Flow", "inversion"),
         # Baba Yoga Club
         ("Intensif 5h Backbends LEVEL UP avec Anaïs", "backbends"),
         ("Intensif flexibilité – Hanches & Backbends", "backbends"),

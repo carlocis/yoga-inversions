@@ -16,11 +16,11 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from app import bsport, colors, mindbody
+from app import bsport, colors, eversports, mindbody
 from app.filters import load_matcher
 
 # platform name in studios.yaml -> the module that knows how to fetch it
-SCRAPERS = {"bsport": bsport, "mindbody": mindbody}
+SCRAPERS = {"bsport": bsport, "mindbody": mindbody, "eversports": eversports}
 
 ROOT = Path(__file__).parent
 OUTPUT = ROOT / "output" / "index.html"
