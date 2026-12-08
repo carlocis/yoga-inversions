@@ -47,7 +47,7 @@ Keywords live in `config/keywords.yaml`; edit them without touching code.
 ```
 main.py            run this: fetch → filter → print summary → write output/index.html
 config/            the files you edit
-  studios.yaml       your studios (platform, ids, booking link: kept but not shown)
+  studios.yaml       your studios (platform, ids, booking link)
   keywords.yaml      words that select classes
   colors.yaml        color of each studio/teacher (filled in automatically)
 app/               the code
@@ -84,7 +84,8 @@ Studios using **bsport**, **Mindbody** or **Eversports** are supported.
     booking_url: "https://example.com/planning"
 ```
 
-   `booking_url` is optional and no longer shown on the page (there's no "Book" button).
+   `booking_url` is optional: on the page, the studio's name links to it (it opens in a
+   new tab). Use the studio's planning/booking page.
 5. Run `python main.py`. If the studio fails or returns 0 classes, it is listed under
    "⚠️ Check these studios".
 

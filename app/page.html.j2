@@ -30,6 +30,8 @@
   .teacher { flex-shrink:0; max-width:34%; font-size:.85rem; font-weight:600; text-align:center;
              background:var(--tag-bg); color:var(--tag-fg); border:1px solid var(--tag-line);
              border-radius:8px; padding:6px 10px; }
+  a.studio { text-decoration:none; }  /* studio name = link to its booking page */
+  a.studio:hover { text-decoration:underline; }
   .info { flex:1; min-width:0; }
   .name { font-weight:600; }
   .meta { color:var(--muted); font-size:.875rem; }
@@ -65,7 +67,7 @@
     </div>
     <div class="info">
       <div class="name">{{ c.class_name }}{% if c.is_full %}<span class="badge">Full</span>{% endif %}</div>
-      <span class="studio" style="--h:{{ c.studio | studio_hue }}">{{ c.studio }}</span>
+      {% if c.booking_url %}<a class="studio" style="--h:{{ c.studio | studio_hue }}" href="{{ c.booking_url }}" target="_blank" rel="noopener" title="Open {{ c.studio }}'s booking page">{{ c.studio }} ↗</a>{% else %}<span class="studio" style="--h:{{ c.studio | studio_hue }}">{{ c.studio }}</span>{% endif %}
       {% set bits = [] %}{% if c.spots_left is not none %}{% set _ = bits.append(c.spots_left ~ " spot" ~ ("s" if c.spots_left != 1 else "") ~ " left") %}{% endif %}{% for label, n in c.partner_caps %}{% set _ = bits.append(label ~ ": max " ~ n) %}{% endfor %}{% if bits %}<div class="spots">{{ bits | join(" · ") }}</div>{% endif %}
     </div>
     {% if c.not_on %}<div class="apps">Not on {{ c.not_on | join(" · ") }}</div>{% endif %}

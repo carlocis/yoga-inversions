@@ -135,6 +135,7 @@ first one wins (only used internally; there are no labels on the page):
 | **Full** badge | bsport: `full: true`. Mindbody new widget, Eversports: no spots left. Bandha (old widget): the button says "Join Waitlist" / "Liste d'attente". | all |
 | **Spots left** | Capacity − bookings, never below 0, counting **all** booking channels. Not shown when unknown (Bandha). | bsport, Mindbody new widget, Eversports |
 | **Times** | Shown in Paris time. | all |
+| **Studio name** | A link (↗) to the studio's `booking_url` from `config/studios.yaml`, opened in a new tab: its planning page, not the exact class (bsport and Mindbody give no per-class link). No `booking_url` → plain name. There is no separate "Book" button. | all |
 
 ## 6. Partner apps (Wellpass, ClassPass)
 
