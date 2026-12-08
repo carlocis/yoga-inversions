@@ -130,5 +130,7 @@ an Eversports widget on their own planning page, which can be read.
     booking_url: "https://example.com/planning"
 ```
 
+   If the studio isn't on Wellpass/ClassPass at all, add `not_on_partner_apps: true`
+   (works for any platform): every class then shows "Not on partner apps".
    It must be the **schedule** widget (there are also prices and vouchers widgets);
    otherwise the studio shows under "⚠️ Check these studios".

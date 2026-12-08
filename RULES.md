@@ -157,8 +157,12 @@ Only bsport studios give this information. Your apps are set in `app/bsport.py`:
 - Limitation: bsport doesn't say how many current bookings came from partner apps, so the
   page shows the **cap**, not the exact number of partner spots left. With
   "13 spots left · Partner apps: max 6", you can book at most 6 through the app.
-- Mindbody studios (Sputnik, Gerard Arnaud Yoga, Bandha) and Eversports (Naya): no
+- Mindbody studios (Sputnik, Gerard Arnaud Yoga, Bandha) and Eversports studios: no
   partner info → no tag, even when a class isn't on Wellpass.
+- **Exception set by hand:** `not_on_partner_apps: true` on a studio in
+  `config/studios.yaml` → **every** class of that studio gets "Not on partner apps"
+  (and no partner cap). Used for **Naya Studio**, which isn't on Wellpass or ClassPass at
+  all. *Where:* `main.py` (`apply_studio_settings`).
 
 ## 7. Colors
 

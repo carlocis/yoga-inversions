@@ -111,4 +111,5 @@ studios:
   - name: "Naya Studio"
     platform: eversports
     widget_id: "e30f68c6-b3e0-40bd-9a59-2cb7db24bc2e"   # 26 Rue des Tournelles, 75004
+    not_on_partner_apps: true        # not on Wellpass / ClassPass (Eversports doesn't say)
     booking_url: "https://nayastudio.paris/planning/"

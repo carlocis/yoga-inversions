@@ -35,6 +35,18 @@ def day_label(d: date) -> str:
     return d.strftime("%A %d %B")  # e.g. "Monday 30 November"
 
 
+def apply_studio_settings(studio: dict, classes: list[dict]) -> None:
+    """Settings from studios.yaml that override what the platform says.
+
+    not_on_partner_apps: true -> none of the studio's classes are on Wellpass,
+    ClassPass... (for studios whose platform gives no partner-app information).
+    """
+    if studio.get("not_on_partner_apps"):
+        for c in classes:
+            c["not_on"] = [bsport.GENERIC_PARTNERS]
+            c["partner_caps"] = []
+
+
 def date_range(week: str = "this") -> tuple[date, date]:
     """The 7 days to show (see RULES.md, "Which dates").
 
@@ -80,6 +92,7 @@ def main() -> None:
             problems.append({"studio": name, "reason": "returned 0 classes"})
             continue
         log.info("%s: %d classes fetched", name, len(classes))
+        apply_studio_settings(studio, classes)
         all_classes.extend(classes)
 
     # 2. Keep inversion (and backbend) classes, sorted by start time.
